@@ -18,17 +18,33 @@ class CategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     
 class ProductListView(generics.ListAPIView):
-    queryset = Product.objects.filter(is_active=True).select_related('category').prefetch_related('variants')   
+    queryset = (
+        Product.objects.filter(is_active=True)
+        .select_related('category')
+        .prefetch_related('variants')
+        .annotate(
+            avg_rating=Avg('reviews__rating'),
+            review_count=Count('reviews'),
+        )
+    )
     serializer_class = ProductSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['material', 'category__slug']
     search_fields = ['name', 'description']
-    ordering_fields = ['created_at', 'name']
+    ordering_fields = ['created_at', 'name', 'avg_rating']
     
     
 class ProductDetailView(generics.RetrieveAPIView):
-    queryset = Product.objects.filter(is_active=True).select_related('category').prefetch_related('variants')   
+    queryset = ( 
+    Product.objects.filter(is_active=True)
+    .select_related('category')
+    .prefetch_related('variants') 
+    .annotate(
+        avg_rating=Avg('reviews__rating'),
+        review_count=Count('reviews'),
+    )  
+    )
     serializer_class = ProductSerializer
     lookup_field = 'slug'
     permission_classes = [AllowAny]
@@ -49,12 +65,12 @@ class ProductReviewListCreate(generics.ListCreateAPIView):
 
         has_bought = OrderItem.objects.filter(
             order__user=self.request.user,
-            order__status='paid',
-            product_variant__product=product,
+            order__status__in=['paid','shipped','delivered'],
+            variant__product=product,
         ).exists()
         if not has_bought:
             raise PermissionDenied('Only verified buyers can review this product.')
 
-        if Review.objects.filter(product=product).filter(user=self.request.user).exists():
+        if Review.objects.filter(product=product,user=self.request.user).exists():
             raise ValidationError('You have already reviewed this product.')
         serializer.save(product=product, user=self.request.user)
