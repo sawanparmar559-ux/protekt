@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Main Theme */
+  --color-paper: #0e2a23;
+  --color-ink: #eaf4f0;
+  --color-muted: #9bb8ad;
+  --color-line: #245046;
+
+  /* Brand — Mint */
+  --color-brand: #5ed8b0;
+  --color-brand-dark: #123830;
+  --color-brand-soft: #1b493d;
+
+  /* Buttons & Prices — Signal Orange */
+  --color-action: #ff5a1f;
+  --color-action-dark: #e64a14;
+
+  /* Status Colors */
+  --color-danger: #ff5a1f;
+  --color-danger-soft: #3d251d;
+  --color-ok: #5ed8b0;
+  --color-ok-soft: #123830;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-ink antialiased;
+    background-color: #0e2a23;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-action text-white hover:bg-action-dark;
+  }
+
+  .btn-ghost {
+    @apply border border-line bg-[#123830] text-ink hover:bg-brand-soft;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-[#123830] px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-brand;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium text-ink;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-[#123830] text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

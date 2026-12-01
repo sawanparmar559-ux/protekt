@@ -1,0 +1,60 @@
+from django.db.models import Avg, Count
+from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import generics
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.permissions import AllowAny, IsAuthenticated
+
+from orders.models import OrderItem
+from .models import Category, Product, Review
+from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
+
+# Create your views here.
+
+class CategoryListView(generics.ListAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [AllowAny]
+    
+class ProductListView(generics.ListAPIView):
+    queryset = Product.objects.filter(is_active=True).select_related('category').prefetch_related('variants')   
+    serializer_class = ProductSerializer
+    permission_classes = [AllowAny]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['material', 'category__slug']
+    search_fields = ['name', 'description']
+    ordering_fields = ['created_at', 'name']
+    
+    
+class ProductDetailView(generics.RetrieveAPIView):
+    queryset = Product.objects.filter(is_active=True).select_related('category').prefetch_related('variants')   
+    serializer_class = ProductSerializer
+    lookup_field = 'slug'
+    permission_classes = [AllowAny]
+    
+class ProductReviewListCreate(generics.ListCreateAPIView):
+    serializer_class = ReviewSerializer
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get_queryset(self):
+        return Review.objects.filter(product__slug=self.kwargs['slug'])
+
+    def perform_create(self, serializer):
+        product = get_object_or_404(Product, slug=self.kwargs['slug'])
+
+        has_bought = OrderItem.objects.filter(
+            order__user=self.request.user,
+            order__status='paid',
+            product_variant__product=product,
+        ).exists()
+        if not has_bought:
+            raise PermissionDenied('Only verified buyers can review this product.')
+
+        if Review.objects.filter(product=product).filter(user=self.request.user).exists():
+            raise ValidationError('You have already reviewed this product.')
+        serializer.save(product=product, user=self.request.user)
