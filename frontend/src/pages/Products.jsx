@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
-import Alert from '../components/Alert';
 import { materialLabel, money } from '../format';
 
 /* ─────────────────────────────────────────
@@ -254,7 +253,7 @@ function ShopButton() {
         href="#catalog"
         className="shop-btn group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-gradient-to-r from-teal-400 to-emerald-400 px-5 py-2.5 text-sm font-semibold text-[#0f2a29] shadow-lg shadow-teal-900/40 transition hover:from-teal-300 hover:to-emerald-300"
       >
-        <Swimmer top="2px"  size="28px" delay="0s"   duration="2.2s" />
+        <Swimmer top="2px" size="28px" delay="0s" duration="2.2s" />
         <Swimmer top="14px" size="22px" delay="0.5s" duration="2.6s" />
         <Swimmer top="24px" size="26px" delay="1.1s" duration="2.4s" />
 
@@ -272,242 +271,254 @@ function ShopButton() {
    Main Products page
 ───────────────────────────────────────── */
 function Products() {
+   
+    const [result, setResult] = useState({ key: null, products: [], error: '' });
+    const [categories, setCategories] = useState([]);
+    const [search, setSearch] = useState('');
+    const [material, setMaterial] = useState('');
+    const [category, setCategory] = useState('');
+    const slotRef = useRef(null);
 
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [search, setSearch] = useState('');
-  const [material, setMaterial] = useState('');
-  const [category, setCategory] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const slotRef = useRef(null)
+    // Loading is derived: results belong to a query key, and while the
+    // current key has no result yet, we are loading.
+    const key = `${search}|${material}|${category}`;
+    const loading = result.key !== key;
+    const products = result.products;
+    const error = result.error;
 
-  useEffect(() => {
-    api.get('/products/categories/')
-      .then((res) => setCategories(res.data))
-      .catch(() => { });
-  }, []);
+    useEffect(() => {
+      api.get('/products/categories/')
+        .then((res) => setCategories(res.data))
+        .catch(() => { });
+    }, []);
 
-  useEffect(() => {
-    setLoading(true);
-    setError('');
-    api.get('/products/', { params: { search, material, category__slug: category } })
-      .then((res) => setProducts(res.data))
-      .catch(() => setError('Failed to load products.'))
-      .finally(() => setLoading(false));
-  }, [search, material, category]);
+    useEffect(() => {
+      let ignore = false;
 
-  const startingPrice = (variants) => {
-    if (!variants || variants.length === 0) return null;
-    return Math.min(...variants.map((v) => Number(v.price)));
-  };
+      api.get('/products/', { params: { search, material, category__slug: category } })
+        .then((res) => {
+          if (!ignore) setResult({ key, products: res.data, error: '' });
+        })
+        .catch(() => {
+          if (!ignore) setResult({ key, products: [], error: 'Failed to load products.' });
+        });
 
-  return (
-    <div className="-mx-4">
+      return () => {
+        ignore = true;
+      };
+    }, [key, search, material, category]);
 
-      {/* HERO */}
-      <section className="relative z-10 overflow-x-clip bg-[#1F3B3A] px-4 py-16 md:py-24">
+    const startingPrice = (variants) => {
+      if (!variants || variants.length === 0) return null;
+      return Math.min(...variants.map((v) => Number(v.price)));
+    };
 
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-teal-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-300/15 blur-3xl" />
+    return (
+      <div className="-mx-4">
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.3fr_1fr]">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/40 bg-teal-300/10 px-3 py-1 text-xs font-medium text-teal-100 tracking-wide uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
-              100% discreet packaging
-            </span>
+        {/* HERO */}
+        <section className="relative z-10 overflow-x-clip bg-[#1F3B3A] px-4 py-16 md:py-24">
 
-            <h1 className="mt-5 text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl">
-              Shop in{' '}
-              <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">
-                private.
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-teal-400/20 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-300/15 blur-3xl" />
+
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/40 bg-teal-300/10 px-3 py-1 text-xs font-medium text-teal-100 tracking-wide uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
+                100% discreet packaging
               </span>
-              <br />Ship in a plain box.
-            </h1>
 
-            <p className="mt-5 max-w-md text-base leading-relaxed text-teal-50/80">
-              Condoms and sexual wellness essentials. Choose discreet packaging
-              at checkout — nothing on the outside says what's inside.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ShopButton /> 
-              <a href="#catalog"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
-                View all products
-              </a>
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-5 text-xs text-teal-100/80">
-              {['Plain box delivery', 'No branding outside', 'Secure checkout', 'FDA approved'].map((b) => (
-                <span key={b} className="flex items-center gap-1.5">
-                  <svg className="h-3.5 w-3.5 shrink-0 text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
-                  {b}
+              <h1 className="mt-5 text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl">
+                Shop in{' '}
+                <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">
+                  private.
                 </span>
-              ))}
-            </div>
-          </div>
+                <br />Ship in a plain box.
+              </h1>
 
-          <PlainBox slotRef={slotRef} />
-        </div>
-      </section>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-teal-50/80">
+                Condoms and sexual wellness essentials. Choose discreet packaging
+                at checkout — nothing on the outside says what's inside.
+              </p>
 
-         {/* CATALOG */}
-      <section
-        id="catalog"
-        aria-labelledby="catalog-title"
-        className="relative overflow-hidden bg-[#F2F6F3] px-4 pb-20 pt-14"
-      >
-        <div className="pointer-events-none absolute left-0 top-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-200/40 blur-3xl" />
-
-        <div className="relative mx-auto max-w-6xl">
-
-          {/* Heading row */}
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-teal-600">Our collection</p>
-              <div className="mt-1 flex items-center gap-2">
-                <h2 id="catalog-title" className="text-3xl font-bold text-slate-800">
-                  All products
-                </h2>
-                {/* box yahan land karega */}
-                <div ref={slotRef} aria-hidden="true" className="h-9 w-12 shrink-0" />
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ShopButton />
+                <a href="#catalog"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+                  View all products
+                </a>
               </div>
-            </div>
-            <span className="text-sm text-slate-500">{products.length} items</span>
-          </div>
 
-          <div className="mt-4 h-px w-full bg-gradient-to-r from-teal-600/30 via-sky-400/20 to-transparent" />
-
-          {/* Filters */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-            <div>
-              <label htmlFor="search" className="sr-only">Search products</label>
-              <div className="relative">
-                <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-                </svg>
-                <input
-                  id="search"
-                  className="w-full rounded-lg border border-teal-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-                  placeholder="Search products…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="material" className="sr-only">Material</label>
-              <select
-                id="material"
-                className="rounded-lg border border-teal-200 bg-white px-2 py-2.5 text-sm text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-                value={material}
-                onChange={(e) => setMaterial(e.target.value)}
-              >
-                <option value="">All materials</option>
-                <option value="latex">Latex</option>
-                <option value="non_latex">Non-latex</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="category" className="sr-only">Category</label>
-              <select
-                id="category"
-                className="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <option value="">All categories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.slug}>{c.name}</option>
+              <div className="mt-8 flex flex-wrap gap-5 text-xs text-teal-100/80">
+                {['Plain box delivery', 'No branding outside', 'Secure checkout', 'FDA approved'].map((b) => (
+                  <span key={b} className="flex items-center gap-1.5">
+                    <svg className="h-3.5 w-3.5 shrink-0 text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    {b}
+                  </span>
                 ))}
-              </select>
+              </div>
             </div>
+
+            <PlainBox slotRef={slotRef} />
           </div>
+        </section>
 
-          {/* Product grid */}
-          <div className="mt-8">
-            {loading && <p className="text-slate-500">Loading products…</p>}
-            {error && (
-              <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</p>
-            )}
-            {!loading && !error && products.length === 0 && (
-              <p className="text-slate-500">No products match your filters.</p>
-            )}
+        {/* CATALOG */}
+        <section
+          id="catalog"
+          aria-labelledby="catalog-title"
+          className="relative overflow-hidden bg-[#F2F6F3] px-4 pb-20 pt-14"
+        >
+          <div className="pointer-events-none absolute left-0 top-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-200/40 blur-3xl" />
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((p, i) => {
-                const price = startingPrice(p.variants);
-                const soldOut = p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
-                return (
-                  <Link
-                    key={p.id}
-                    to={`/products/${p.slug}`}
-                    className="group relative overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-xl shadow-teal-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-teal-700/15 focus-visible:outline-2 focus-visible:outline-teal-500"
-                  >
-                    <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-400/0 to-sky-400/0 opacity-0 transition-opacity duration-300 group-hover:from-teal-400/10 group-hover:to-sky-400/10 group-hover:opacity-100" />
+          <div className="relative mx-auto max-w-6xl">
 
-                    <div className="relative aspect-square w-full overflow-hidden rounded-t-2xl">
-                      <DarkProductImage
-                        src={p.image}
-                        alt={p.name}
-                        className="aspect-square w-full"
-                        condomIndex={i}
-                        soldOut={soldOut}
-                      />
-                      {soldOut && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-                          <span className="rounded-full bg-slate-700/90 px-3 py-1 text-xs font-semibold text-slate-100 ring-1 ring-slate-500/50">
-                            Out of stock
-                          </span>
-                        </div>
-                      )}
-                      <span className="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-medium text-teal-700 ring-1 ring-teal-200 backdrop-blur-sm">
-                        {materialLabel(p.material)}
-                      </span>
-                    </div>
+            {/* Heading row */}
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-teal-600">Our collection</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <h2 id="catalog-title" className="text-3xl font-bold text-slate-800">
+                    All products
+                  </h2>
+                  {/* box yahan land karega */}
+                  <div ref={slotRef} aria-hidden="true" className="h-9 w-12 shrink-0" />
+                </div>
+              </div>
+              <span className="text-sm text-slate-500">{products.length} items</span>
+            </div>
 
-                    <div className="p-4">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-teal-600">
-                        {p.category?.name}
-                      </p>
-                      <h3 className="mt-1 text-base font-semibold text-slate-800 transition-colors group-hover:text-teal-600">
-                        {p.name}
-                      </h3>
+            <div className="mt-4 h-px w-full bg-gradient-to-r from-teal-600/30 via-sky-400/20 to-transparent" />
 
-                      <div className="mt-3 flex items-center justify-between border-t border-teal-100 pt-3">
-                        <span className="text-sm font-bold text-teal-700">
-                          {soldOut
-                            ? '—'
-                            : price !== null
-                              ? `From ${money(price)}`
-                              : 'Unavailable'}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-slate-400 transition-colors group-hover:text-teal-600">
-                          View
-                          <svg className="h-3.5 w-3.5 translate-x-0 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                          </svg>
+            {/* Filters */}
+            <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+              <div>
+                <label htmlFor="search" className="sr-only">Search products</label>
+                <div className="relative">
+                  <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+                  </svg>
+                  <input
+                    id="search"
+                    className="w-full rounded-lg border border-teal-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                    placeholder="Search products…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="material" className="sr-only">Material</label>
+                <select
+                  id="material"
+                  className="rounded-lg border border-teal-200 bg-white px-2 py-2.5 text-sm text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                  value={material}
+                  onChange={(e) => setMaterial(e.target.value)}
+                >
+                  <option value="">All materials</option>
+                  <option value="latex">Latex</option>
+                  <option value="non_latex">Non-latex</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="category" className="sr-only">Category</label>
+                <select
+                  id="category"
+                  className="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">All categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.slug}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Product grid */}
+            <div className="mt-8">
+              {loading && <p className="text-slate-500">Loading products…</p>}
+              {error && (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</p>
+              )}
+              {!loading && !error && products.length === 0 && (
+                <p className="text-slate-500">No products match your filters.</p>
+              )}
+
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {products.map((p, i) => {
+                  const price = startingPrice(p.variants);
+                  const soldOut = p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
+                  return (
+                    <Link
+                      key={p.id}
+                      to={`/products/${p.slug}`}
+                      className="group relative overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-xl shadow-teal-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-teal-700/15 focus-visible:outline-2 focus-visible:outline-teal-500"
+                    >
+                      <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-400/0 to-sky-400/0 opacity-0 transition-opacity duration-300 group-hover:from-teal-400/10 group-hover:to-sky-400/10 group-hover:opacity-100" />
+
+                      <div className="relative aspect-square w-full overflow-hidden rounded-t-2xl">
+                        <DarkProductImage
+                          src={p.image}
+                          alt={p.name}
+                          className="aspect-square w-full"
+                          condomIndex={i}
+                          soldOut={soldOut}
+                        />
+                        {soldOut && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-white/50">
+                            <span className="rounded-full bg-slate-700/90 px-3 py-1 text-xs font-semibold text-slate-100 ring-1 ring-slate-500/50">
+                              Out of stock
+                            </span>
+                          </div>
+                        )}
+                        <span className="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-medium text-teal-700 ring-1 ring-teal-200 backdrop-blur-sm">
+                          {materialLabel(p.material)}
                         </span>
                       </div>
-                    </div>
-                  </Link>
-                );
-              })}
+
+                      <div className="p-4">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-teal-600">
+                          {p.category?.name}
+                        </p>
+                        <h3 className="mt-1 text-base font-semibold text-slate-800 transition-colors group-hover:text-teal-600">
+                          {p.name}
+                        </h3>
+
+                        <div className="mt-3 flex items-center justify-between border-t border-teal-100 pt-3">
+                          <span className="text-sm font-bold text-teal-700">
+                            {soldOut
+                              ? '—'
+                              : price !== null
+                                ? `From ${money(price)}`
+                                : 'Unavailable'}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs text-slate-400 transition-colors group-hover:text-teal-600">
+                            View
+                            <svg className="h-3.5 w-3.5 translate-x-0 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
+
           </div>
+        </section>
 
-        </div>
-      </section>
+      </div>
+    );
+  }
 
-    </div>
-  );
-}
-
-export default Products;
+  export default Products;

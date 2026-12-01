@@ -8,29 +8,39 @@ import { errorMessage, materialLabel, money, packLabel } from '../format';
 function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+
+  const [result, setResult] = useState({ key: null, product: null, error: '' });
   const [addingId, setAddingId] = useState(null);
   const [notice, setNotice] = useState(null); // { kind, text }
 
+  // Loading is derived: while the current slug has no result yet, we are loading.
+  const loading = result.key !== slug;
+  const product = result.product;
+  const error = result.error;
+
   useEffect(() => {
-    setLoading(true);
-    setError('');
+    let ignore = false;
 
     api
       .get(`/products/${slug}/`)
-      .then((res) => setProduct(res.data))
-      .catch((err) => {
-        if (err.response?.status === 404) {
-          setError('Product not found.');
-        } else {
-          setError('Failed to load product.');
-        }
+      .then((res) => {
+        if (!ignore) setResult({ key: slug, product: res.data, error: '' });
       })
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (ignore) return;
+        const message =
+          err.response?.status === 404
+            ? 'Product not found.'
+            : 'Failed to load product.';
+        setResult({ key: slug, product: null, error: message });
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [slug]);
 
+  
   const handleAddToCart = async (variantId) => {
     if (!localStorage.getItem('access')) {
       navigate('/login');

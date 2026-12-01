@@ -29,7 +29,7 @@ function Cart() {
         }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [navigate]);
 
   const changeQty = (item, newQty) => {
     if (newQty < 1) return;

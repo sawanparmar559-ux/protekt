@@ -19,7 +19,7 @@ function Orders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [payingId, setPayingId] = useState(null);
-  const [cancellingId, setCacellingId] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     if (!localStorage.getItem('access')) {
@@ -39,7 +39,7 @@ function Orders() {
         }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [navigate]);
 
   const handlePay = (order) => {
     setError('');
@@ -60,15 +60,14 @@ function Orders() {
   };
 
    const handleCancel = async (order) => {
-    const confirmed = window.confirm
-        (`Are you sure you want to cancel Order #${order.id}?`); if (!confirmed) return;
+    const confirmed = window.confirm (`Are you sure you want to cancel Order #${order.id}?`); if (!confirmed) return;
 
       setError('');
-      setCacellingId(order.id);
+      setCancellingId(order.id);
 
       try { const response = await api.post(`/orders/${order.id}/cancel/`); setOrders((prev) => prev.map((o) => o.id === order.id ? response.data : o)); }
       catch (err) { setError(err.response?.data?.detail || err.response?.data?.error || 'Failed to cancel order.'); }
-      finally { setCacellingId(null); }
+      finally { setCancellingId(null); }
     };
     
   if (loading) return <p className="py-10 text-muted">Loading orders...</p>;
