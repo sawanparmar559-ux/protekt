@@ -24,7 +24,7 @@ function Checkout() {
     if (!localStorage.getItem('access')) {
       navigate('/login');
     }
-  }, []);
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -46,6 +46,7 @@ function Checkout() {
       .catch((err) => {
         if (err.response?.status === 401) {
           localStorage.removeItem('access');
+          localStorage.removeItem('refresh')
           navigate('/login');
           return;
         }
@@ -70,13 +71,11 @@ function Checkout() {
     });
   };
 
-  if (order) {
+    if (order) {
     const isPaid = order.status === 'paid';
 
     return (
-      
       <div className="mx-auto max-w-md py-12">
-        <h1 style={{ color: 'red' }}>CHECKOUT TEST</h1>
         <div className="card p-6 text-center">
           <h1 className="text-2xl font-bold">
             {isPaid ? 'Payment successful' : 'Order placed'}
@@ -199,6 +198,7 @@ function Checkout() {
       </form>
     </div>
   );
+  
 }
 
 export default Checkout;
