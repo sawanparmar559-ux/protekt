@@ -49,7 +49,7 @@ function AgeGate({ children }) {
           </>
         ) : (
           <>
-            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold">
+            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-black">
               Are you 18 or older?
             </h1>
             <p className="mt-2 text-muted">
