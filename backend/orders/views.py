@@ -325,9 +325,10 @@ class RazorpayWebhookView(APIView):
                 {'detail': 'Invalid webhook signature.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        except Exception as exc:
+        except Exception :
+            logger.exception("Unexpected error occurred while verifying webhook signature.")
             return Response(
-                {'detail': f'Webhook verification error: {str(exc)}'},
+                {'detail': 'An unexpected error occurred.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -359,12 +360,12 @@ class RazorpayWebhookView(APIView):
                             if razorpay_payment_id:
                                 order.razorpay_payment_id = razorpay_payment_id
                             order.save(update_fields=['status', 'razorpay_payment_id'])
-                    elif order.status == 'cancelled':
-                        logger.warning(order_id=order.id, razorpay_order_id=razorpay_order_id,
-                                       event=event,
-                                       message="Received payment for a cancelled order.")
+                        elif order.status == 'cancelled':
+                            logger.warning(
+                                "Payment received for cancelled order %s, payment %s",
+                                order.id, razorpay_payment_id,
+                            )
                     elif event == 'payment.failed':
-                        if order.status == 'pending':
-                            order.release_reservation()
+                        logger.info("Payment failed for order %s", order.id)
 
         return Response({'status': 'ok'}, status=status.HTTP_200_OK)

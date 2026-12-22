@@ -1,4 +1,4 @@
-from datetime import timedelta
+﻿from datetime import timedelta
 from decimal import Decimal
 import json
 from unittest.mock import MagicMock, patch
@@ -286,7 +286,7 @@ class OrderPaymentFlowTests(TestCase):
         self.assertEqual(order.razorpay_payment_id, 'pay_hook_999')
 
     @patch('razorpay.Client')
-    def test_webhook_payment_failed_releases_stock(self, mock_client_cls):
+    def test_webhook_payment_failed_keeps_order_pending(self, mock_client_cls):
         """Webhook payment.failed event releases reserved stock and cancels order."""
         initial_stock = self.variant.stock
         mock_client = MagicMock()
@@ -324,10 +324,10 @@ class OrderPaymentFlowTests(TestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
         order.refresh_from_db()
-        self.assertEqual(order.status, 'cancelled')
+        self.assertEqual(order.status, 'pending')
 
         self.variant.refresh_from_db()
-        self.assertEqual(self.variant.stock, initial_stock)
+        self.assertEqual(self.variant.stock, initial_stock - 2)
 
     @patch('razorpay.Client')
     def test_webhook_invalid_signature_rejected(self, mock_client_cls):
