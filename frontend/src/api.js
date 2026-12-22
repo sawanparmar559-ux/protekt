@@ -62,6 +62,14 @@ api.interceptors.response.use(
         localStorage.removeItem('access');
         localStorage.removeItem('refresh');
         delete original.headers.Authorization;
+
+        
+        // Never replay requests that change data. Send the user to login.
+        if (original.method !== 'get') {
+          window.location.href = '/login';
+          return Promise.reject(error);
+        }
+        delete original.headers.Authorization;
         try {
           return await api(original);
         } catch (retryError) {
