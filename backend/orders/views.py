@@ -1,3 +1,5 @@
+from asyncio.log import logger
+import logging
 from datetime import timedelta
 from decimal import Decimal
 import json
@@ -21,6 +23,7 @@ from products.models import ProductVariant
 from .models import Order, OrderItem
 from .serializers import CheckoutSerializer, OrderSerializer, VerifyPaymentSerializer
 
+logger = logging.getLogger(__name__)
 
 def release_expired_orders(user=None):
     """
@@ -254,9 +257,10 @@ class VerifyPaymentView(APIView):
                 })
             except razorpay.errors.SignatureVerificationError:
                 raise ValidationError("Payment verification failed: invalid signature.")
-            except Exception as exc:
+            except Exception :
+                logger.exception("Unexpected error occurred while verifying payment.", order_id=order.id)
                 return Response(
-                    {'detail': f'Payment verification error: {str(exc)}'},
+                    {'detail': ("Payment verification failed. Please try again.") },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
