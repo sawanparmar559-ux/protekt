@@ -5,6 +5,7 @@ from rest_framework import generics
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from django.db import IntegrityError, transaction
 
 from orders.models import OrderItem
 from .models import Category, Product, Review
@@ -61,7 +62,7 @@ class ProductReviewListCreate(generics.ListCreateAPIView):
         return Review.objects.filter(product__slug=self.kwargs['slug'])
 
     def perform_create(self, serializer):
-        product = get_object_or_404(Product, slug=self.kwargs['slug'])
+        product = get_object_or_404(Product, slug=self.kwargs['slug'], is_active=True)
 
         has_bought = OrderItem.objects.filter(
             order__user=self.request.user,
@@ -74,3 +75,9 @@ class ProductReviewListCreate(generics.ListCreateAPIView):
         if Review.objects.filter(product=product,user=self.request.user).exists():
             raise ValidationError('You have already reviewed this product.')
         serializer.save(product=product, user=self.request.user)
+        
+        try:
+            with transaction.atomic():
+                serializer.save(product=product, user=self.request.user)
+        except IntegrityError:
+            raise ValidationError('An error occurred while saving the review.')
