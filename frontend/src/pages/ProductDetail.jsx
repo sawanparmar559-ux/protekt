@@ -56,6 +56,7 @@ function ProductDetail() {
     } catch (err) {
       if (err.response?.status === 401) {
         localStorage.removeItem('access');
+        localStorage.removeItem('refresh');
         navigate('/login');
         return;
       }
