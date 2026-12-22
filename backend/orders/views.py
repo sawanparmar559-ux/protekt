@@ -275,12 +275,13 @@ class CancelOrderView(APIView):
             order = get_object_or_404(
                 Order.objects.select_for_update(), pk=pk, user=request.user
             )
-
-            if order.status == 'paid':
-                raise ValidationError("Paid orders cannot be cancelled.")
-
+            
             if order.status == 'cancelled':
                 return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
+            
+            if order.status != 'pending':
+                raise ValidationError("Only pending orders can be cancelled.")
+            
 
             order.release_reservation()
             return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
