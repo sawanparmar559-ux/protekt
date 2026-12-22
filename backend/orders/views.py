@@ -354,11 +354,15 @@ class RazorpayWebhookView(APIView):
 
                 if order:
                     if event in ('order.paid', 'payment.captured'):
-                        if order.status != 'paid':
+                        if order.status == 'pending':
                             order.status = 'paid'
                             if razorpay_payment_id:
                                 order.razorpay_payment_id = razorpay_payment_id
                             order.save(update_fields=['status', 'razorpay_payment_id'])
+                    elif order.status == 'cancelled':
+                        logger.warning(order_id=order.id, razorpay_order_id=razorpay_order_id,
+                                       event=event,
+                                       message="Received payment for a cancelled order.")
                     elif event == 'payment.failed':
                         if order.status == 'pending':
                             order.release_reservation()
