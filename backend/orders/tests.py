@@ -346,3 +346,16 @@ class OrderPaymentFlowTests(TestCase):
             HTTP_X_RAZORPAY_SIGNATURE='forged_sig',
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_checkout_expired_variant_rejected(self):
+        """Expired variants cannot be checked out."""
+        initial_stock = self.variant.stock
+        self.variant.expiry_date = timezone.localdate() - timedelta(days=1)
+        self.variant.save()
+
+        resp = self.client.post('/api/orders/checkout/', self.checkout_payload)
+
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Order.objects.count(), 0)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, initial_stock)

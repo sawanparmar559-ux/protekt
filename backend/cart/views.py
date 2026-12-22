@@ -10,6 +10,8 @@ from .serializers import CartSerializer, CartItemSerializer
 def check_stock(variant, quantity):
     if not variant.product.is_active:
         raise ValidationError("This product is not available.")
+    if variant.is_expired:
+        raise ValidationError("This product has expired.")
     if quantity > variant.stock:
         raise ValidationError(f"Only {variant.stock} items in stock.")
 

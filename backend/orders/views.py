@@ -83,6 +83,12 @@ class CheckoutView(APIView):
                     raise ValidationError(
                         f"{variant.product.name} is not available."
                     )
+                    
+                if variant.is_expired:
+                    raise ValidationError(
+                        f"{variant.product.name} has expired."
+                    )
+                    
                 if item.quantity > variant.stock:
                     raise ValidationError(
                         f"Only {variant.stock} left for {variant.product.name} ({variant.pack_size} pieces)."
