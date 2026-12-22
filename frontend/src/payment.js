@@ -1,4 +1,5 @@
 import api from './api';
+import { errorMessage } from './format';
 
 export function startPayment({ order, prefill, onSuccess, onError, onClose }) {
   if (!window.Razorpay) {
@@ -29,11 +30,11 @@ export function startPayment({ order, prefill, onSuccess, onError, onClose }) {
             })
             .then((r) => onSuccess(r.data))
             .catch((err) => {
-              const data = err.response?.data;
               onError(
-                Array.isArray(data)
-                  ? data[0]
-                  : `Payment received but could not be confirmed. Please contact support with Order #${order.id}.`
+                errorMessage(
+                  err.response?.data,
+                  `Payment received but could not be confirmed. Please contact support with Order #${order.id}.`
+                )
               );
               onClose();
             });
@@ -51,8 +52,7 @@ export function startPayment({ order, prefill, onSuccess, onError, onClose }) {
       rzp.open();
     })
     .catch((err) => {
-      const data = err.response?.data;
-      onError(Array.isArray(data) ? data[0] : 'Could not start payment.');
+      onError(errorMessage(err.response?.data, 'Could not start payment.'));
       onClose();
     });
 }

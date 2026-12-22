@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import Alert from '../components/Alert';
-import { money } from '../format';
+import {errorMessage, money } from '../format';
 import { startPayment } from '../payment';
 
 const STATUS_STYLES = {
@@ -66,7 +66,7 @@ function Orders() {
       setCancellingId(order.id);
 
       try { const response = await api.post(`/orders/${order.id}/cancel/`); setOrders((prev) => prev.map((o) => o.id === order.id ? response.data : o)); }
-      catch (err) { setError(err.response?.data?.detail || err.response?.data?.error || 'Failed to cancel order.'); }
+      catch (err) { setError(errorMessage(err.response?.data,'Failed to cancel order.')); }
       finally { setCancellingId(null); }
     };
     
