@@ -25,7 +25,7 @@ function App() {
           <Route path="/login" element={<div className="mx-auto max-w-6xl px-4 pb-16"><Login /></div>} />
         </Routes>
       </main>
-      <footer className="border-t border-black-900/40 bg-[#8db6e0] py-6 text-center text-sm text-mint-700/60">
+      <footer className="border-t border-line bg-[#123830] py-6 text-center text-sm text-muted">
         Protekt is for adults aged 18 and over.
       </footer>
     </AgeGate>

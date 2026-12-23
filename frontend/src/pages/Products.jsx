@@ -105,6 +105,7 @@ function PlainBox({ slotRef }) {
 
       const a = anchor.getBoundingClientRect(); // anchor transform nahi hota, to ye box ki original jagah hai
       const s = slot.getBoundingClientRect();
+      if (a.width === 0) return;
       const sy = window.scrollY;
 
       // dono ke centers (page coordinates mein)
@@ -124,7 +125,6 @@ function PlainBox({ slotRef }) {
 
 
       box.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rotate}deg) scale(${scale})`;
-      ;
       if (labelRef.current) {
         labelRef.current.style.opacity = String(Math.max(0, 1 - p * 2.5));
       }
@@ -229,42 +229,21 @@ function Swimmer({ top, delay, duration, size }) {
 
 function ShopButton() {
   return (
-    <>
-      <style>{`
-        @keyframes swim {
-          0%   { transform: translate(-50px, 0);   opacity: 0; }
-          15%  { opacity: 1; }
-          30%  { transform: translate(30px, -3px); }
-          55%  { transform: translate(90px, 3px); }
-          85%  { opacity: 1; }
-          100% { transform: translate(190px, -2px); opacity: 0; }
-        }
-        .shop-btn:hover .swimmer {
-          animation-name: swim;
-          animation-timing-function: ease-in-out;
-          animation-iteration-count: infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .shop-btn:hover .swimmer { animation: none; }
-        }
-      `}</style>
+    <a
+      href="#catalog"
+      className="shop-btn group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-gradient-to-r from-teal-400 to-emerald-400 px-5 py-2.5 text-sm font-semibold text-[#0f2a29] shadow-lg shadow-teal-900/40 transition hover:from-teal-300 hover:to-emerald-300"
+    >
+      <Swimmer top="2px" size="28px" delay="0s" duration="2.2s" />
+      <Swimmer top="14px" size="22px" delay="0.5s" duration="2.6s" />
+      <Swimmer top="24px" size="26px" delay="1.1s" duration="2.4s" />
 
-      <a
-        href="#catalog"
-        className="shop-btn group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-gradient-to-r from-teal-400 to-emerald-400 px-5 py-2.5 text-sm font-semibold text-[#0f2a29] shadow-lg shadow-teal-900/40 transition hover:from-teal-300 hover:to-emerald-300"
-      >
-        <Swimmer top="2px" size="28px" delay="0s" duration="2.2s" />
-        <Swimmer top="14px" size="22px" delay="0.5s" duration="2.6s" />
-        <Swimmer top="24px" size="26px" delay="1.1s" duration="2.4s" />
-
-        <span className="relative z-10 inline-flex items-center gap-2">
-          Shop now
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-          </svg>
-        </span>
-      </a>
-    </>
+      <span className="relative z-10 inline-flex items-center gap-2">
+        Shop now
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </span>
+    </a>
   );
 }
 /* ─────────────────────────────────────────
@@ -275,13 +254,19 @@ function Products() {
     const [result, setResult] = useState({ key: null, products: [], error: '' });
     const [categories, setCategories] = useState([]);
     const [search, setSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
     const [material, setMaterial] = useState('');
     const [category, setCategory] = useState('');
     const slotRef = useRef(null);
 
+    useEffect(() => {
+      const timer = setTimeout(() => setDebouncedSearch(search), 300);
+      return () => clearTimeout(timer);
+    }, [search]);
+
     // Loading is derived: results belong to a query key, and while the
     // current key has no result yet, we are loading.
-    const key = `${search}|${material}|${category}`;
+    const key = `${debouncedSearch}|${material}|${category}`;
     const loading = result.key !== key;
     const products = result.products;
     const error = result.error;
@@ -295,7 +280,7 @@ function Products() {
     useEffect(() => {
       let ignore = false;
 
-      api.get('/products/', { params: { search, material, category__slug: category } })
+      api.get('/products/', { params: { search: debouncedSearch, material, category__slug: category } })
         .then((res) => {
           if (!ignore) setResult({ key, products: res.data, error: '' });
         })
@@ -306,7 +291,7 @@ function Products() {
       return () => {
         ignore = true;
       };
-    }, [key, search, material, category]);
+    }, [key, debouncedSearch, material, category]);
 
     const startingPrice = (variants) => {
       if (!variants || variants.length === 0) return null;
@@ -314,7 +299,7 @@ function Products() {
     };
 
     return (
-      <div className="-mx-4">
+      <div>
 
         {/* HERO */}
         <section className="relative z-10 overflow-x-clip bg-[#1F3B3A] px-4 py-16 md:py-24">

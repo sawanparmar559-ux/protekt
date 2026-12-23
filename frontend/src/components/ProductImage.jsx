@@ -1,15 +1,15 @@
 import { useState } from 'react';
 
 function ProductImage({ src, alt, className = '' }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
 
-  if (src && !failed) {
+  if (src && failedSrc !== src) {
     return (
       <img
         src={src}
         alt={alt}
         loading="lazy"
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src)}
         className={`object-cover ${className}`}
       />
     );

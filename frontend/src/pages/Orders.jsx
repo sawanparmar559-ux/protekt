@@ -6,7 +6,7 @@ import {errorMessage, money } from '../format';
 import { startPayment } from '../payment';
 
 const STATUS_STYLES = {
-  pending: 'bg-red-100 text-red-800',
+  pending: 'bg-amber-500/15 text-amber-300',
   paid: 'bg-ok-soft text-ok',
   shipped: 'bg-brand-soft text-brand',
   delivered: 'bg-ok-soft text-ok',
@@ -155,7 +155,7 @@ function Orders() {
                       payingId === order.id ||
                       cancellingId === order.id
                     }
-                    className="btn border border-red-500 text-red-600"
+                    className="btn border border-danger text-danger hover:bg-danger-soft"
                   >
                     {cancellingId === order.id
                       ? 'Cancelling...'

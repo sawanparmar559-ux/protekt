@@ -33,14 +33,14 @@ function AgeGate({ children }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="age-gate-title"
-      className="fixed inset-0 z-50 grid place-items-center bg-ink p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-paper/95 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center">
+      <div className="card w-full max-w-md rounded-2xl p-8 text-center shadow-2xl">
         <p className="font-display text-2xl font-bold text-brand">protekt</p>
 
         {denied ? (
           <>
-            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold">
+            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-ink">
               Sorry, you can't enter
             </h1>
             <p className="mt-2 text-muted">
@@ -49,7 +49,7 @@ function AgeGate({ children }) {
           </>
         ) : (
           <>
-            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-black">
+            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-ink">
               Are you 18 or older?
             </h1>
             <p className="mt-2 text-muted">
