@@ -74,10 +74,9 @@ class ProductReviewListCreate(generics.ListCreateAPIView):
 
         if Review.objects.filter(product=product,user=self.request.user).exists():
             raise ValidationError('You have already reviewed this product.')
-        serializer.save(product=product, user=self.request.user)
-        
+
         try:
             with transaction.atomic():
                 serializer.save(product=product, user=self.request.user)
         except IntegrityError:
-            raise ValidationError('An error occurred while saving the review.')
+            raise ValidationError('You have already reviewed this product.')

@@ -9,9 +9,10 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
+    is_expired = serializers.BooleanField(read_only=True)
     class Meta:
         model = ProductVariant
-        fields = ('id', 'pack_size', 'price', 'stock', 'sku', 'expiry_date')
+        fields = ('id', 'pack_size', 'price', 'stock', 'sku', 'expiry_date', 'is_expired')
 
 
 class ProductSerializer(serializers.ModelSerializer):

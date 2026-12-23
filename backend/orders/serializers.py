@@ -37,7 +37,13 @@ class CheckoutSerializer(serializers.Serializer):
     is_discreet = serializers.BooleanField(default=False)
      
     def validate_phone_number(self, value):
+        value = value.strip()
+        
         if not re.fullmatch(r'[6-9]\d{9}', value):
+            raise serializers.ValidationError(
+                "Enter a valid 10-digit mobile number.")
+                
+        if len(set(value)) == 1:
             raise serializers.ValidationError(
                 "Enter a valid 10-digit mobile number."
             )

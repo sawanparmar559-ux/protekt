@@ -1,4 +1,4 @@
-from asyncio.log import logger
+ 
 import logging
 from datetime import timedelta
 from decimal import Decimal
@@ -202,9 +202,9 @@ class CreatePaymentView(APIView):
                     'currency': 'INR',
                     'receipt': f'order_{order.id}',
                 })
-            except Exception as exc:
+            except Exception :
                 return Response(
-                    {'detail': f'Could not create payment: {str(exc)}'},
+                    {'detail': f'Could not create payment'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
 
@@ -264,7 +264,7 @@ class VerifyPaymentView(APIView):
             except razorpay.errors.SignatureVerificationError:
                 raise ValidationError("Payment verification failed: invalid signature.")
             except Exception :
-                logger.exception("Unexpected error occurred while verifying payment.", order_id=order.id)
+                logger.exception("Unexpected error occurred while verifying payment. %s,order_id=%s", data['razorpay_order_id'], order.id)
                 return Response(
                     {'detail': ("Payment verification failed. Please try again.") },
                     status=status.HTTP_400_BAD_REQUEST,

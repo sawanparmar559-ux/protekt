@@ -1,4 +1,5 @@
 from datetime import date
+import re
 from django.contrib.auth.password_validation import validate_password as django_validate_password
 
 from rest_framework import serializers
@@ -43,8 +44,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
     
     def validate_phone_number(self, value):
-        if not value.isdigit() or len(value) != 10:
+        if not value:
+            return value
+        if not re.fullmatch(r'[6-9]\d{9}', value):
             raise serializers.ValidationError(
-                "Phone number must be a 10-digit number."
+                "Enter a valid 10-digit mobile number."
             )
         return value

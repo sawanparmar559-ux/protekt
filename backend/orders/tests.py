@@ -287,7 +287,7 @@ class OrderPaymentFlowTests(TestCase):
 
     @patch('razorpay.Client')
     def test_webhook_payment_failed_keeps_order_pending(self, mock_client_cls):
-        """Webhook payment.failed event releases reserved stock and cancels order."""
+        """Webhook payment.failed event keeps order pending and preserves reserved stock."""
         initial_stock = self.variant.stock
         mock_client = MagicMock()
         mock_client.utility.verify_webhook_signature.return_value = None
