@@ -2,6 +2,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import IntegrityError
 from django.test import TestCase
 from rest_framework import status
@@ -84,3 +85,42 @@ class ProductReviewTests(TestCase):
         resp = self.client.post(self.url, {'rating': 5, 'comment': 'Race'})
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(mock_save.call_count, 1)
+
+    @patch('products.views.summarize_reviews')
+    def test_new_review_invalidates_summary_cache(self, mock_summarize):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+        other_user = User.objects.create_user(
+            username='other',
+            email='other@example.com',
+            password='Password123!',
+        )
+        Review.objects.create(
+            product=self.product,
+            user=other_user,
+            rating=4,
+            comment='Good quality.',
+        )
+        self._create_paid_order()
+
+        summary_url = f'/api/products/{self.product.slug}/review-summary/'
+        mock_summarize.side_effect = ['First summary.', 'Updated summary.']
+
+        first = self.client.get(summary_url)
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(first.data['summary'], 'First summary.')
+        self.assertEqual(mock_summarize.call_count, 1)
+
+        cached = self.client.get(summary_url)
+        self.assertEqual(cached.status_code, status.HTTP_200_OK)
+        self.assertEqual(cached.data['summary'], 'First summary.')
+        self.assertEqual(mock_summarize.call_count, 1)
+
+        created = self.client.post(self.url, {'rating': 5, 'comment': 'Even better!'})
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED)
+
+        refreshed = self.client.get(summary_url)
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK)
+        self.assertEqual(refreshed.data['summary'], 'Updated summary.')
+        self.assertEqual(mock_summarize.call_count, 2)

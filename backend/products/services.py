@@ -26,4 +26,4 @@ def summarize_reviews(reviews):
         return response.text
     except Exception:
         logger.exception("Review summary failed")
-        return "Summary is unavailable right now."
+        return None
