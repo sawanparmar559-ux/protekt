@@ -16,6 +16,40 @@ function ProductDetail() {
   const [comment, setComment] = useState('');
   const [reviewNotice, setReviewNotice] = useState(null);
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewSummary, setReviewSummary] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryVersion, setSummaryVersion] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchReviewSummary = async () => {
+      setLoadingSummary(true);
+      setReviewSummary(null);
+
+      try {
+        const res = await api.get(`/products/${slug}/review-summary/`);
+
+        if (!ignore) {
+          setReviewSummary(res.data.summary);
+        }
+      } catch {
+        if (!ignore) {
+          setReviewSummary(null);
+        }
+      } finally {
+        if (!ignore) {
+          setLoadingSummary(false);
+        }
+      }
+    };
+
+    fetchReviewSummary();
+
+    return () => {
+      ignore = true;
+    };
+  }, [slug, summaryVersion]);
 
   // Loading is derived: while the current slug has no result yet, we are loading.
   const loading = result.key !== slug;
@@ -100,6 +134,7 @@ function ProductDetail() {
       }));
       setComment('');
       setRating(5);
+      setSummaryVersion((v) => v + 1);
       setReviewNotice({ kind: 'success', text: 'Thanks for your review!' });
     } catch (err) {
       if (err.response?.status === 401) {
@@ -226,6 +261,15 @@ function ProductDetail() {
         <h2 id="reviews-title" className="text-2xl font-bold">
           Reviews
         </h2>
+
+        {reviews.length > 0 && (loadingSummary || reviewSummary) && (
+          <div className="card mt-4 p-4">
+            <h3 className="text-sm font-semibold">AI Review Summary</h3>
+            <p className="mt-1 text-sm text-muted">
+              {loadingSummary ? 'Summarizing reviews...' : reviewSummary}
+            </p>
+          </div>
+        )}
 
         {isLoggedIn ? (
           <form onSubmit={handleReviewSubmit} className="card mt-4 space-y-4 p-5">

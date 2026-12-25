@@ -10,7 +10,10 @@ from django.db import IntegrityError, transaction
 from orders.models import OrderItem
 from .models import Category, Product, Review
 from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
-
+from .services import summarize_reviews
+from rest_framework.decorators import api_view , permission_classes
+from rest_framework.response import Response
+from django.core.cache import cache
 # Create your views here.
 
 class CategoryListView(generics.ListAPIView):
@@ -80,3 +83,26 @@ class ProductReviewListCreate(generics.ListCreateAPIView):
                 serializer.save(product=product, user=self.request.user)
         except IntegrityError:
             raise ValidationError('You have already reviewed this product.')
+
+        cache.delete(f"summary-{product.id}")
+        
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def summarize_product_reviews(request, slug):
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    reviews = product.reviews.all()
+
+    if not reviews.exists():
+        return Response({'summary': 'No reviews available for this product yet.'})
+
+    key = f"summary-{product.id}"
+    summary = cache.get(key)
+    
+    if summary is None:
+        summary = summarize_reviews(reviews)
+        if summary is None:
+            return Response({'summary': 'Summary is unavailable right now.'})
+        cache.set(key, summary,60 * 60)
+        
+        
+    return Response({'summary': summary})

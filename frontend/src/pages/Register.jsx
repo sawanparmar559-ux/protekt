@@ -24,18 +24,24 @@ function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const phone = (form.phone_number || '').trim();
+
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+      setErrors({ phone_number: 'Enter a valid 10-digit mobile number.' });
+      return;
+    }
+    
     setErrors({});
     setLoading(true);
-
+       
     try {
-      await api.post('/auth/register/', form);
+      await api.post('/auth/register/', { ...form, phone_number: phone });
       navigate('/login');
     } catch (err) {
       if (err.response && err.response.data) {
-        setErrors(err.response.data);
-      } else {
-        setErrors({ detail: 'Could not connect to the server.' });
-      }
+        setErrors(err.response?.data || { phone_number: 'Registration failed. Please check your input.' }); ;
+      }  
     } finally {
       setLoading(false);
     }
@@ -83,7 +89,13 @@ function Register() {
         </div>
 
         {field('date_of_birth', 'Date of birth', { type: 'date', required: true })}
-        {field('phone_number', 'Mobile number', { type: 'tel' })}
+        {field('phone_number', 'Mobile number', {
+          type: 'tel',
+          inputMode: 'numeric',
+          maxLength: 10,
+          pattern: '[6-9][0-9]{9}',
+          title: 'Enter a valid 10-digit mobile number',
+        })}
 
         <button type="submit" disabled={loading} className="btn btn-primary w-full">
           {loading ? 'Creating account...' : 'Create account'}
