@@ -71,7 +71,7 @@ function Checkout() {
     });
   };
 
-    if (order) {
+  if (order) {
     const isPaid = order.status === 'paid';
 
     return (
@@ -81,8 +81,11 @@ function Checkout() {
             {isPaid ? 'Payment successful' : 'Order placed'}
           </h1>
           <p className="mt-2 text-muted">
-            Order #{order.id} · {money(order.total_amount)}
+            {order.items[0]?.product_name}
+            {order.items.length > 1 && ` + ${order.items.length - 1} more`} · {money(order.total_amount)}
           </p>
+          <p className="text-xs text-muted">Order #{order.id}</p>
+
           {!isPaid && (
             <p className="mt-1 text-sm text-muted">
               Your order is saved. Pay now to confirm it.
@@ -198,7 +201,7 @@ function Checkout() {
       </form>
     </div>
   );
-  
+
 }
 
 export default Checkout;
