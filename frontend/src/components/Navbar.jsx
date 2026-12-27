@@ -3,7 +3,7 @@ import logo from '../assets/logo.svg';
 
 function Navbar() {
   const navigate = useNavigate();
-  useLocation(); // re-render on route change so the auth links stay in sync
+  useLocation(); 
   const isLoggedIn = !!localStorage.getItem('access');
 
   const handleLogout = () => {
@@ -12,16 +12,16 @@ function Navbar() {
     navigate('/login');
   };
 
-  const link = 'text-sm font-medium text-emerald-600 transition-colors hover:text-emerald-400';
+  const link = 'text-sm font-medium text-ink-dark transition-colors hover:text-ink-dark/70';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-emerald-200 bg-white/80 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center gap-5 px-4 py-3">
+    <header className="sticky top-0 z-30 border-b border-ink-dark/15 bg-mint shadow-md shadow-ink-dark/20">
+      <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:gap-5">
         <Link to="/" aria-label="Protekt home" className="flex items-center">
           <img src={logo} alt="Protekt" className="h-9 w-auto" />
         </Link>
 
-        <div className="ml-auto flex items-center gap-5">
+        <div className="ml-auto flex items-center gap-4 sm:gap-5">
           <Link to="/cart" className={link}>Cart</Link>
 
           {isLoggedIn ? (
@@ -29,7 +29,7 @@ function Navbar() {
               <Link to="/orders" className={link}>Orders</Link>
               <button
                 onClick={handleLogout}
-                className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                className="rounded-lg border border-ink-dark/20 bg-control px-3 py-1.5 text-sm font-semibold text-ink-dark transition hover:bg-control/80 sm:px-4"
               >
                 Log out
               </button>
@@ -39,7 +39,7 @@ function Navbar() {
               <Link to="/login" className={link}>Log in</Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-1.5 text-sm font-semibold text-emerald-950 transition hover:from-emerald-300 hover:to-teal-300"
+                className="rounded-lg bg-control px-3 py-1.5 text-sm font-semibold text-ink-dark transition hover:bg-control/80 sm:px-4"
               >
                 Sign up
               </Link>

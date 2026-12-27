@@ -6,7 +6,7 @@ import {errorMessage, money } from '../format';
 import { startPayment } from '../payment';
 
 const STATUS_STYLES = {
-  pending: 'bg-amber-500/15 text-amber-300',
+  pending: 'bg-amber-100 text-amber-900',
   paid: 'bg-ok-soft text-ok',
   shipped: 'bg-brand-soft text-brand',
   delivered: 'bg-ok-soft text-ok',
@@ -75,7 +75,7 @@ function Orders() {
 
   return (
     <div className="py-8">
-      <h1 className="text-3xl font-bold">Your orders</h1>
+      <h1 className="text-gold w-fit text-3xl font-bold">Your orders</h1>
 
       {error && (
         <div className="mt-4">

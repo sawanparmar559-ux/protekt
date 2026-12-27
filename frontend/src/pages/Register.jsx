@@ -73,7 +73,7 @@ function Register() {
 
   return (
     <div className="mx-auto max-w-md py-12">
-      <h1 className="text-3xl font-bold">Create an account</h1>
+      <h1 className="text-gold w-fit text-3xl font-bold">Create an account</h1>
       <p className="mt-1 text-muted">You must be 18 or older to sign up.</p>
 
       <form onSubmit={handleSubmit} className="card mt-6 space-y-4 p-6">
