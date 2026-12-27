@@ -180,7 +180,7 @@ function ProductDetail() {
 
         <div>
           <p className="text-sm text-muted">{product.category?.name}</p>
-          <h1 className="mt-1 text-3xl font-bold">{product.name}</h1>
+          <h1 className="text-gold mt-1 w-fit text-3xl font-bold">{product.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <span className="inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">
               {materialLabel(product.material)}
@@ -194,7 +194,7 @@ function ProductDetail() {
           </div>
           <p className="mt-4 max-w-prose text-muted">{product.description}</p>
 
-          <h2 className="mt-8 text-lg font-semibold">Choose a pack</h2>
+          <h2 className="text-gold mt-8 w-fit text-lg font-semibold">Choose a pack</h2>
 
           {notice && (
             <div className="mt-3">
@@ -258,7 +258,7 @@ function ProductDetail() {
       </div>
 
       <section className="mt-12 border-t border-line pt-8" aria-labelledby="reviews-title">
-        <h2 id="reviews-title" className="text-2xl font-bold">
+        <h2 id="reviews-title" className="text-gold w-fit text-2xl font-bold">
           Reviews
         </h2>
 

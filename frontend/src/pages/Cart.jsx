@@ -64,7 +64,7 @@ function Cart() {
     return (
       <div className="py-10">
         <Alert>{error || 'Cart not found.'}</Alert>
-        <Link to="/" className="text-brand underline">
+        <Link to="/" className="relative z-10 inline-flex items-center gap-2">
           Back to products
         </Link>
       </div>
@@ -74,7 +74,7 @@ function Cart() {
   if (cart.items.length === 0) {
     return (
       <div className="py-16 text-center">
-        <h1 className="text-3xl font-bold">Your cart is empty</h1>
+        <h1 className="text-gold mx-auto w-fit text-3xl font-bold">Your cart is empty</h1>
         <p className="mt-2 text-muted">Add a pack and it will show up here.</p>
         <Link to="/" className="btn btn-primary mt-6">
           Browse products
@@ -85,7 +85,7 @@ function Cart() {
 
   return (
     <div className="py-8">
-      <h1 className="text-3xl font-bold">Your cart</h1>
+      <h1 className="text-gold w-fit text-3xl font-bold">Your cart</h1>
 
       {error && (
         <div className="mt-4">
@@ -146,7 +146,7 @@ function Cart() {
         </ul>
 
         <aside className="card h-fit p-5">
-          <h2 className="text-lg font-semibold">Order summary</h2>
+          <h2 className="text-gold w-fit text-lg font-semibold">Order summary</h2>
           <div className="mt-4 flex justify-between text-sm text-muted">
             <span>Subtotal</span>
             <span>{money(cart.total)}</span>

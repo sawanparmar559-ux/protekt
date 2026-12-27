@@ -5,31 +5,38 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Main Theme */
-  --color-paper: #0e2a23;
-  --color-ink: #eaf4f0;
-  --color-muted: #9bb8ad;
-  --color-line: #245046;
+  --color-paper: #EBD5D3;
+  --color-ink: #0E2A23;
+  --color-muted: #3F5650;
+  --color-line: #95D5CD;
 
   /* Brand — Mint */
-  --color-brand: #5ed8b0;
-  --color-brand-dark: #123830;
-  --color-brand-soft: #1b493d;
+  --color-brand: #17685A;
+  --color-brand-dark: #95D5CD;
+  --color-brand-soft: #D7F0EC;
 
-  /* Buttons & Prices — Signal Orange */
-  --color-action: #ff5a1f;
-  --color-action-dark: #e64a14;
+  /* Buttons & Prices */
+  --color-action: #0E2A23;
+  --color-action-dark: #1B493D;
 
   /* Status Colors */
-  --color-danger: #ff5a1f;
-  --color-danger-soft: #3d251d;
-  --color-ok: #5ed8b0;
-  --color-ok-soft: #123830;
+  --color-danger: #8B1E12;
+  --color-danger-soft: #FBE9E7;
+  --color-ok: #14452F;
+  --color-ok-soft: #E3F2EA;
+
+  /* Home Page Restyle Tokens */
+  --color-page: #EBD5D3;
+  --color-mint: #95D5CD;
+  --color-footer: #4BB0A3;
+  --color-control: #D9D9D9;
+  --color-ink-dark: #0E2A23;
 }
 
 @layer base {
   body {
     @apply font-sans text-ink antialiased;
-    background-color: #0e2a23;
+    background-color: #EBD5D3;
   }
 
   h1,
@@ -41,7 +48,19 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-md shadow-ink-dark/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn:enabled, a.btn {
+    transition: all 0.2s ease;
+  }
+  .btn:enabled:hover, a.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(14 42 35 / 0.35);
+  }
+  .btn:enabled:active, a.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgb(14 42 35 / 0.3);
   }
 
   .btn-primary {
@@ -49,11 +68,25 @@
   }
 
   .btn-ghost {
-    @apply border border-line bg-[#123830] text-ink hover:bg-brand-soft;
+    @apply border border-line bg-[#D9D9D9] text-ink hover:bg-brand-soft;
+  }
+  .btn:enabled, a.btn {
+    box-shadow: 0 4px 8px rgb(14 42 35 / 0.3);
+    transition: all 0.2s ease;
+  }
+
+  .btn:enabled:hover, a.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(14 42 35 / 0.35);
+  }
+
+  .btn:enabled:active, a.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgb(14 42 35 / 0.3);
   }
 
   .input {
-    @apply w-full rounded-lg border border-line bg-[#123830] px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-brand;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink shadow-sm shadow-ink-dark/15 placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-brand;
   }
 
   .label {
@@ -61,7 +94,19 @@
   }
 
   .card {
-    @apply rounded-xl border border-line bg-[#123830] text-ink;
+    @apply rounded-xl border border-line bg-white text-ink shadow-lg shadow-ink-dark/20;
+  }
+
+  .text-gold {
+    @apply bg-gradient-to-r from-[#6B4700] via-[#96690A] to-[#7A5200] bg-clip-text text-transparent;
+  }
+  .border-gold {
+    border: 1.5px soild transparent;
+    background:
+     linear-gradient(var(--color-page), var(--color-page)) padding-box,
+      linear-gradient(110deg, #8A6100, #E8C15A, #FFF3C4, #C99A2E, #7A5200) border-box;
+    box-shadow: 0 0 8px rgb(201 154 46 / 0.45), 0 4px 10px rgb(14 42 35 / 0.25);
+  
   }
 }
 

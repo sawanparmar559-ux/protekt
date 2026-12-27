@@ -77,7 +77,7 @@ function Checkout() {
     return (
       <div className="mx-auto max-w-md py-12">
         <div className="card p-6 text-center">
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-gold mx-auto w-fit text-2xl font-bold">
             {isPaid ? 'Payment successful' : 'Order placed'}
           </h1>
           <p className="mt-2 text-muted">
@@ -125,7 +125,7 @@ function Checkout() {
         ← Back to cart
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold">Checkout</h1>
+      <h1 className="text-gold mt-3 w-fit text-3xl font-bold">Checkout</h1>
       <p className="mt-1 text-muted">Where should we send your order?</p>
 
       <form onSubmit={handleSubmit} className="card mt-6 space-y-4 p-6">

@@ -40,7 +40,7 @@ function AgeGate({ children }) {
 
         {denied ? (
           <>
-            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-ink">
+            <h1 id="age-gate-title" className="text-gold mx-auto mt-6 w-fit text-2xl font-bold">
               Sorry, you can't enter
             </h1>
             <p className="mt-2 text-muted">
@@ -49,7 +49,7 @@ function AgeGate({ children }) {
           </>
         ) : (
           <>
-            <h1 id="age-gate-title" className="mt-6 text-2xl font-bold text-ink">
+            <h1 id="age-gate-title" className="text-gold mx-auto mt-6 w-fit text-2xl font-bold">
               Are you 18 or older?
             </h1>
             <p className="mt-2 text-muted">
