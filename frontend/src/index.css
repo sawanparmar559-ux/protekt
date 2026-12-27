@@ -51,18 +51,6 @@
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-md shadow-ink-dark/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .btn:enabled, a.btn {
-    transition: all 0.2s ease;
-  }
-  .btn:enabled:hover, a.btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgb(14 42 35 / 0.35);
-  }
-  .btn:enabled:active, a.btn:active {
-    transform: translateY(0);
-    box-shadow: 0 3px 8px rgb(14 42 35 / 0.3);
-  }
-
   .btn-primary {
     @apply bg-action text-white hover:bg-action-dark;
   }
